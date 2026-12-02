@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">StudyGlass</string>
+
+    <!-- Auth Screen -->
+    <string name="badge_liquid_study_os">LIQUID GLASS STUDY HUB</string>
+    <string name="auth_tagline">All your live study modules in translucent clarity, powered by your phone\'s Chrome engine and Firebase real-time sync.</string>
+    <string name="auth_feature_chrome_title">Original Phone Chrome Engine</string>
+    <string name="auth_feature_chrome_desc">Opens every study module directly in Chrome Custom Tabs with native speed and sessions.</string>
+    <string name="auth_feature_sync_title">Live Firebase Module Control</string>
+    <string name="auth_feature_sync_desc">Instant real-time study modules, categories, and global announcements for every user.</string>
+    <string name="auth_feature_admin_title">Owner &amp; Admin Governance</string>
+    <string name="auth_feature_admin_desc">Sign in with an Owner or Admin Google email to add, edit, or publish modules live.</string>
+    <string name="auth_direct_google_label">Direct Mobile Google Sign-In</string>
+    <string name="auth_checking_session">Checking saved Google session…</string>
+    <string name="auth_signing_in">Signing in with Google…</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="auth_role_hint">Owner and Admin emails automatically unlock the live control console upon Google Sign-In.</string>
+
+    <!-- Study Hub -->
+    <string name="chrome_engine_active">Original Chrome Engine Ready</string>
+    <string name="system_browser_ready">Web Viewer Ready</string>
+    <string name="maintenance_notice">Scheduled study hub maintenance is active. Some web portals may be temporarily updated.</string>
+    <string name="btn_launch_chrome_portal">Open Study Portal in Chrome</string>
+    <string name="search_modules_hint">Search study modules or subjects</string>
+    <string name="section_featured_spotlight">Featured Spotlight</string>
+    <string name="section_all_modules">Study Modules</string>
+    <string name="error_loading_modules">Unable to load study modules</string>
+    <string name="empty_catalog_title">No study modules published yet</string>
+    <string name="empty_catalog_admin_desc">Publish the curated 8-module starter pack in one tap or add your own custom study links from the Admin Console.</string>
+    <string name="empty_catalog_student_desc">Your study modules will appear here automatically as soon as your admin publishes them.</string>
+    <string name="btn_seed_starter_modules">Publish 8 Starter Study Modules</string>
+    <string name="empty_search_results">No modules matched your search filter.</string>
+
+    <!-- Saved Library -->
+    <string name="saved_library_title">My Study Library</string>
+    <string name="saved_library_subtitle">Your personal bookmarks, completed modules, and Chrome study history.</string>
+    <string name="empty_saved_msg">Tap the bookmark icon on any module to save it here for instant access.</string>
+    <string name="empty_completed_msg">Mark modules completed to track your study progress.</string>
+    <string name="empty_visited_msg">Modules you open in Chrome will appear here sorted by visits.</string>
+
+    <!-- Admin Console -->
+    <string name="admin_console_title">Owner &amp; Admin Console</string>
+    <string name="admin_console_subtitle">Live Firebase control — all edits sync instantly to every app user.</string>
+    <string name="editor_new_module">New Study Module</string>
+    <string name="editor_edit_module">Edit Study Module</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Account &amp; Browser</string>
+    <string name="browser_engine_title">Web Viewer Engine</string>
+    <string name="browser_engine_chrome_detected">Connected to your phone\'s original Google Chrome. Cookies, login sessions, site storage, and generated keys sync automatically between Chrome and this app.</string>
+    <string name="browser_engine_fallback_note">Chrome Custom Tabs will use your phone\'s default Chromium browser or fall back cleanly.</string>
+    <string name="browser_mode_chrome_title">Original Phone Chrome (Synced)</string>
+    <string name="browser_mode_chrome_desc">Runs on Chrome\'s live profile so generated keys, cookies, localStorage, and Google sessions stay shared.</string>
+    <string name="browser_mode_inapp_title">In-App Liquid Web Viewer (Isolated)</string>
+    <string name="browser_mode_inapp_desc">Embedded sandboxed viewer (separate storage from Chrome) with a one-tap Open in Chrome button.</string>
+    <string name="profile_admin_desc">Add or modify study modules, push announcements, and manage admin emails.</string>
+    <string name="btn_sign_out">Sign Out</string>
+
+    <!-- WebView & Accessibility -->
+    <string name="error_unsafe_url">This link cannot be opened because only HTTPS/HTTP web URLs are allowed.</string>
+    <string name="cd_hero_banner">Liquid Glass study sculpture banner</string>
+    <string name="cd_open_admin_console">Open Admin Console</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_toggle_completed">Toggle module completed</string>
+    <string name="cd_toggle_bookmark">Toggle module bookmark</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_reload_page">Reload web page</string>
+    <string name="cd_open_in_chrome">Open page in Original Chrome</string>
+    <string name="cd_close_dialog">Close editor dialog</string>
+</resources>

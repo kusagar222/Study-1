@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string &&
+             id.size() >= 5 &&
+             id.size() <= 128 &&
+             id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() >= 8 &&
+             url.size() <= 1000 &&
+             url.matches('^https?://.+');
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() &&
+             request.auth.token.email is string &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isOwnVerifiedEmail(emailId) {
+      return isVerifiedEmail() && request.auth.token.email.lower() == emailId;
+    }
+
+    // Bootstrapped primary owner email + dynamic owner entries in /admin_emails/{emailLower}
+    function isOwner() {
+      return isVerifiedEmail() && (
+        request.auth.token.email.lower() == 'kusagarareli222@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())) &&
+          get(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())).data.role == 'OWNER'
+        )
+      );
+    }
+
+    // Owner or delegated admin with verified Google email
+    function isAdmin() {
+      return isOwner() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())) &&
+        get(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())).data.role in ['ADMIN', 'OWNER']
+      );
+    }
+
+    // --- Entity Schema Validation Blueprints ---
+
+    function isValidStudyModule(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.subtitle is string && data.subtitle.size() <= 240 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 48 &&
+             isValidUrl(data.url) &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             data.accentColorKey in ['cyan', 'cobalt', 'emerald', 'amber', 'coral', 'violet'] &&
+             data.badgeText is string && data.badgeText.size() <= 24 &&
+             data.openMode in ['CHROME_TAB', 'IN_APP_WEB'] &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             data.published is bool &&
+             data.featured is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.appTitle is string && data.appTitle.size() >= 2 && data.appTitle.size() <= 40 &&
+             data.welcomeHeadline is string && data.welcomeHeadline.size() >= 2 && data.welcomeHeadline.size() <= 100 &&
+             data.announcementText is string && data.announcementText.size() <= 280 &&
+             data.announcementActive is bool &&
+             data.maintenanceMode is bool &&
+             isValidUrl(data.defaultPortalUrl) &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminRole(data, emailId) {
+      return data.email is string && data.email == emailId &&
+             data.role in ['ADMIN', 'OWNER'] &&
+             data.label is string && data.label.size() <= 60 &&
+             data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 &&
+             data.addedByEmail is string && data.addedByEmail.size() >= 5 && data.addedByEmail.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 128 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.modulesOpenedCount is int && data.modulesOpenedCount >= 0 && data.modulesOpenedCount <= 1000000 &&
+             data.preferredBrowser in ['CHROME_TAB', 'IN_APP_WEB'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, moduleId) {
+      return data.moduleId is string && data.moduleId == moduleId &&
+             data.bookmarked is bool &&
+             data.completed is bool &&
+             data.openCount is int && data.openCount >= 0 && data.openCount <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Study Modules: Published modules readable by all signed-in learners; full CRUD by Admin/Owner
+    match /study_modules/{moduleId} {
+      allow get: if isSignedIn() && isValidId(moduleId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(moduleId) &&
+                       incoming().keys().hasAll([
+                         'title', 'subtitle', 'category', 'url', 'iconKey', 'accentColorKey',
+                         'badgeText', 'openMode', 'sortOrder', 'published', 'featured',
+                         'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'subtitle', 'category', 'url', 'iconKey', 'accentColorKey',
+                         'badgeText', 'openMode', 'sortOrder', 'published', 'featured',
+                         'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidStudyModule(incoming()) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       isValidId(moduleId) &&
+                       isValidStudyModule(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'subtitle', 'category', 'url', 'iconKey', 'accentColorKey',
+                         'badgeText', 'openMode', 'sortOrder', 'published', 'featured',
+                         'updatedBy', 'updatedAt'
+                       ]) &&
+                       isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(moduleId) && isAdmin();
+    }
+
+    // 2. Global App Config: Singleton 'global' doc readable by all signed-in learners; editable by Admin/Owner
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && configId == 'global';
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       configId == 'global' &&
+                       incoming().keys().hasAll([
+                         'appTitle', 'welcomeHeadline', 'announcementText', 'announcementActive',
+                         'maintenanceMode', 'defaultPortalUrl', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'appTitle', 'welcomeHeadline', 'announcementText', 'announcementActive',
+                         'maintenanceMode', 'defaultPortalUrl', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidAppConfig(incoming()) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       configId == 'global' &&
+                       isValidAppConfig(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'appTitle', 'welcomeHeadline', 'announcementText', 'announcementActive',
+                         'maintenanceMode', 'defaultPortalUrl', 'updatedBy', 'updatedAt'
+                       ]) &&
+                       isAdmin();
+
+      allow delete: if false;
+    }
+
+    // 3. Admin & Owner Email Directory: PII-protected; users may only read their own doc, Owners manage all
+    match /admin_emails/{emailId} {
+      allow get: if isSignedIn() && isValidEmailId(emailId) && (isOwnVerifiedEmail(emailId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidEmailId(emailId) &&
+                       incoming().keys().hasAll([
+                         'email', 'role', 'label', 'addedBy', 'addedByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'email', 'role', 'label', 'addedBy', 'addedByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().addedBy == request.auth.uid &&
+                       isValidAdminRole(incoming(), emailId) &&
+                       isOwner();
+
+      allow update: if isSignedIn() &&
+                       isValidEmailId(emailId) &&
+                       isValidAdminRole(incoming(), emailId) &&
+                       incoming().email == existing().email &&
+                       incoming().addedBy == existing().addedBy &&
+                       incoming().addedByEmail == existing().addedByEmail &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['role', 'label', 'updatedAt']) &&
+                       isOwner();
+
+      allow delete: if isSignedIn() &&
+                       isValidEmailId(emailId) &&
+                       emailId != 'kusagarareli222@gmail.com' &&
+                       isOwner();
+    }
+
+    // 4. Private User Profiles: Strictly isolated to owning user (no PII leaks)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'email', 'modulesOpenedCount',
+                         'preferredBrowser', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'photoUrl', 'modulesOpenedCount',
+                         'preferredBrowser', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'modulesOpenedCount',
+                         'preferredBrowser', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // 5. Per-User Module Bookmarks & Progress
+      match /bookmarks/{moduleId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(moduleId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(moduleId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'moduleId', 'bookmarked', 'completed', 'openCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'moduleId', 'bookmarked', 'completed', 'openCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBookmark(incoming(), moduleId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(moduleId) &&
+                         request.auth.uid == userId &&
+                         isValidBookmark(incoming(), moduleId) &&
+                         incoming().moduleId == existing().moduleId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'bookmarked', 'completed', 'openCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(moduleId) && request.auth.uid == userId;
+      }
+    }
+  }
+}

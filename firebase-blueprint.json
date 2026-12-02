@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "StudyModule": {
+      "title": "StudyModule",
+      "description": "A study module item published to all users and opened via Chrome Custom Tabs or in-app web viewer.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the study module (2-120 chars)."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short summary or topics covered in the module (0-240 chars)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Subject category such as Mathematics, Physics, Computer Science, Exam Prep (2-48 chars)."
+        },
+        "url": {
+          "type": "string",
+          "description": "HTTPS or HTTP destination URL opened in Chrome Custom Tabs (8-1000 chars)."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier mapped to a Material Symbol (1-40 chars)."
+        },
+        "accentColorKey": {
+          "type": "string",
+          "enum": ["cyan", "cobalt", "emerald", "amber", "coral", "violet"],
+          "description": "Liquid Glass specular tint accent key."
+        },
+        "badgeText": {
+          "type": "string",
+          "description": "Optional short tag badge such as LIVE, NEW, CORE, PRO (0-24 chars)."
+        },
+        "openMode": {
+          "type": "string",
+          "enum": ["CHROME_TAB", "IN_APP_WEB"],
+          "description": "Preferred web launch mode; defaults to CHROME_TAB using original Chrome."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display sort order (0-10000)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the module is visible to all signed-in learners."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the module appears in the hero Liquid Glass spotlight carousel."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin/owner who created the module."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin/owner who last updated the module."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "category",
+        "url",
+        "iconKey",
+        "accentColorKey",
+        "badgeText",
+        "openMode",
+        "sortOrder",
+        "published",
+        "featured",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global real-time app branding, announcement banner, and default portal URL managed by admins/owners.",
+      "type": "object",
+      "properties": {
+        "appTitle": {
+          "type": "string",
+          "description": "In-app brand title shown in the Liquid Glass header (2-40 chars)."
+        },
+        "welcomeHeadline": {
+          "type": "string",
+          "description": "Hero greeting headline shown on the Study Hub (2-100 chars)."
+        },
+        "announcementText": {
+          "type": "string",
+          "description": "Live broadcast banner text pushed to all users (0-280 chars)."
+        },
+        "announcementActive": {
+          "type": "boolean",
+          "description": "Controls whether the live announcement banner is visible."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Controls whether a maintenance notice is displayed to learners."
+        },
+        "defaultPortalUrl": {
+          "type": "string",
+          "description": "Primary study portal HTTPS URL for quick launch in Chrome (8-1000 chars)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin/owner who last updated the global configuration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "appTitle",
+        "welcomeHeadline",
+        "announcementText",
+        "announcementActive",
+        "maintenanceMode",
+        "defaultPortalUrl",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Owner-assigned role record granting ADMIN or OWNER privileges to a Google email account.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercased Google email address matching the document ID (5-128 chars)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "OWNER"],
+          "description": "Privilege tier granted upon verified Google Sign-In."
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional note describing the admin or faculty member (0-60 chars)."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the owner who created this role record."
+        },
+        "addedByEmail": {
+          "type": "string",
+          "description": "Email of the owner who created this role record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "email",
+        "role",
+        "label",
+        "addedBy",
+        "addedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile storing personal preferences and study activity stats.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In (1-80 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address (3-128 chars)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google profile photo URL (0-500 chars)."
+        },
+        "modulesOpenedCount": {
+          "type": "integer",
+          "description": "Total number of study module sessions launched by the learner."
+        },
+        "preferredBrowser": {
+          "type": "string",
+          "enum": ["CHROME_TAB", "IN_APP_WEB"],
+          "description": "Learner preferred viewer mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "modulesOpenedCount",
+        "preferredBrowser",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ModuleBookmark": {
+      "title": "ModuleBookmark",
+      "description": "Per-user bookmark, completion state, and open count for a study module.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string",
+          "description": "Referenced StudyModule document ID."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the learner bookmarked this study module."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the learner marked this study module as completed."
+        },
+        "openCount": {
+          "type": "integer",
+          "description": "How many times the learner opened this module."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "moduleId",
+        "bookmarked",
+        "completed",
+        "openCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/study_modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/StudyModule" },
+      "description": "Shared catalog of study modules managed by admins/owners and synced live to all authenticated learners."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Singleton global configuration document (/app_config/global) synced to all learners."
+    },
+    "/admin_emails/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Owner-managed role assignments keyed by lowercased Google email address."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile documents isolated strictly to the owning user."
+    },
+    "/users/{userId}/bookmarks/{moduleId}": {
+      "schema": { "$ref": "#/entities/ModuleBookmark" },
+      "description": "Per-user study module bookmarks, completion tracking, and launch counts."
+    }
+  }
+}

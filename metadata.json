@@ -1,0 +1,6 @@
+{
+  "name": "StudyGlass",
+  "description": "Liquid Glass study module hub with Google Sign-In, Firebase real-time module control, Chrome Custom Tabs web viewer, and owner/admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
